@@ -124,9 +124,6 @@ OK
 
 ---
 
-## 👥 Authors (Group 14)
-- **Rafida C M**
-- **Srikanth S**
-- **Adarsh C R**
+## 👥 Author
 - **Sam Joseph John**
 Department of Computer Science & Engineering (Artificial Intelligence), Semester 5.
