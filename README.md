@@ -2,7 +2,7 @@
 
 **Group No:** 14  
 **Semester & Dept:** S5 CSE(AI)  
-**Submitted By:** Rafida C M, Srikanth S, Adarsh C R, Sam Joseph John  
+**Submitted By:** Sam Joseph John  
 **Domain:** Graph Theory / Data Structures & Algorithms Application  
 
 ---
