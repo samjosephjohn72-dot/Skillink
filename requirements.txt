@@ -1,4 +1,7 @@
 Flask
+fastapi
+uvicorn
+pydantic
 gunicorn
 networkx
 numpy
