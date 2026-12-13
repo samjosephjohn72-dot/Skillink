@@ -82,33 +82,61 @@ $$W(A \to B, S) = w_1 \cdot \left(\frac{\text{Skill}_B(S)}{10}\right) + w_2 \cdo
 
 ---
 
-## 🚀 Quickstart Guide
+## 🚀 Running the Upgraded Application (FastAPI + React)
 
-### Prerequisites
-- Python 3.10+ (tested with Python 3.12)
-- Installed dependencies: `pip install flask networkx numpy scipy`
+### Stack Overview
+- **Frontend (`frontend/`)**: React 19, TypeScript, Vite, Tailwind CSS, Lucide icons, Recharts, and Vis.js (`vis-network` / `vis-data`).
+- **Backend (`backend/`)**: FastAPI + Pydantic v2 wrapping the existing `core/` graph algorithms (`NetworkX`, `NumPy`). The legacy Flask entrypoint (`app.py` / `run.py`) is also preserved for backward compatibility.
+- **Persistence**: Local development uses JSON (`data/sample_students.json`, `data/subjects.json`) by default, or SQLite (`SKILLLINK_STORAGE_BACKEND=sqlite`). A PostgreSQL schema is provided in `backend/db_schema.sql` for production deployments.
 
-### 1. Launching the Web Dashboard
+### Environment Variables
+See `.env.example` for all supported variables:
+- `SKILLLINK_CORS_ORIGINS`: Comma-separated allowed frontend origins (defaults to `http://localhost:5173,http://127.0.0.1:5173` in development).
+- `SKILLLINK_STORAGE_BACKEND`: `json` (default) or `sqlite`.
+- `SKILLLINK_SQLITE_PATH`: Optional path to the SQLite database file (defaults to `data/skilllink_dev.db`).
+- `DATABASE_URL`: Optional PostgreSQL connection string for production deployments.
+- `VITE_API_BASE_URL`: Optional API base URL for the frontend (defaults to empty string, using Vite's `/api` proxy in dev or same-origin in production).
+
+### 1. Start the FastAPI Backend
+```powershell
+pip install -r requirements.txt
+uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
+Health check: `GET http://127.0.0.1:8000/api/health`
+
+### 2. Start the React Frontend (Development)
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173` (Vite proxies `/api/*` requests to `http://127.0.0.1:8000`).
+
+### 3. Production Build & Single-Server Deployment
+```powershell
+cd frontend
+npm run build
+cd ..
+uvicorn backend.main:app --host 0.0.0.0 --port 8000
+```
+When `frontend/dist/` exists, `backend/main.py` automatically serves the compiled React SPA alongside `/api/*`.
+
+### 4. Database & Staged PostgreSQL Migration Plan
+PostgreSQL is **not** active in the default local development environment (`/api/health` reports `database_connected: false`). To migrate to PostgreSQL in production:
+1. Provision a PostgreSQL instance and apply `backend/db_schema.sql` (`subjects`, `students`, `student_subject_scores`).
+2. Add `psycopg[binary]` or `asyncpg` + SQLAlchemy to `requirements.txt` and implement a `PostgresStorageBackend` in `backend/storage.py` matching `load_students`, `save_students`, `load_subjects`, and `reset_to_sample_data`.
+3. Seed initial rows from `data/sample_students.json` and `data/subjects.json`, then set `DATABASE_URL` in your deployment environment.
+
+### 5. Running Automated Tests
+```powershell
+python -m unittest discover -s tests
+```
+
+### Legacy Flask Dashboard (Preserved)
 ```powershell
 python run.py
 ```
-Open your browser and navigate to:
-```
-http://127.0.0.1:5000
-```
-
-### 2. Running Automated Unit Tests
-```powershell
-python tests/test_algorithms.py
-```
-Expected output:
-```
-.......
-----------------------------------------------------------------------
-Ran 7 tests in 0.037s
-
-OK
-```
+Open `http://127.0.0.1:5000`.
 
 ---
 
